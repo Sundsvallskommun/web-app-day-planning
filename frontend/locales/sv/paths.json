@@ -1,0 +1,10 @@
+{
+  "/": {
+    "title": "Mitt arbete",
+    "description": "Startsida för Dagsplanering VOF"
+  },
+  "/login": {
+    "title": "Inloggningssida",
+    "description": "Beskrivning utav inloggningssidan"
+  }
+}
