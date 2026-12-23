@@ -54,6 +54,13 @@ export default tseslint.config(
       '@typescript-eslint/no-unnecessary-condition': 'off',
     },
   },
+  {
+    // winston types its transports as interfaces with construct signatures and its `transports`
+    // option as the `winston-transport` class, so every `new Transport()` is reported as a
+    // non-instance. The values are real instances; the rule stays on everywhere else.
+    files: ['src/utils/logger.ts'],
+    rules: { '@typescript-eslint/no-unsafe-class-instance-assignment': 'off' },
+  },
   // Must be last: turns off stylistic rules that conflict with Prettier.
   eslintConfigPrettier,
 );

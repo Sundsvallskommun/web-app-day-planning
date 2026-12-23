@@ -54,7 +54,7 @@ describe('createSessionStore', () => {
   });
 
   it('uses Redis for shared sessions when Redis is configured', async () => {
-    const redisClient = {} as RedisClient;
+    const redisClient = {} as unknown as RedisClient;
     storeMocks.redisConfig.enabled = true;
     storeMocks.getRedisClient.mockResolvedValue(redisClient);
 

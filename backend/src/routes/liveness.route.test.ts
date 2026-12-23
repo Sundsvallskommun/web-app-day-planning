@@ -17,7 +17,7 @@ describe('livenessHandler', () => {
   it('responds 200 without consulting any dependency', () => {
     const { json, res, status } = createResponse();
 
-    livenessHandler({} as Request, res);
+    livenessHandler({} as unknown as Request, res);
 
     expect(status).toHaveBeenCalledWith(200);
     expect(json).toHaveBeenCalledWith({ status: 'OK' });

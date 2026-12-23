@@ -106,7 +106,7 @@ describeRedisIntegration('Redis integration', () => {
       accessToken: `integration-token-${uniqueId}`,
       expiresAt: Date.now() + 60_000,
     };
-    await client.set(tokenKey, JSON.stringify(cachedToken), { PX: 60_000 });
+    await client.set(tokenKey, JSON.stringify(cachedToken), { expiration: { type: 'PX', value: 60_000 } });
 
     await expect(new ApiTokenService().getToken()).resolves.toBe(cachedToken.accessToken);
   });

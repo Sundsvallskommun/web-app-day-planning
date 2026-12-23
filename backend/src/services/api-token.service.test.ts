@@ -148,8 +148,8 @@ describe('ApiTokenService', () => {
     await expect(service.getToken()).resolves.toBe('refreshed-token');
 
     expect(redis.set).toHaveBeenNthCalledWith(1, REDIS_LOCK_KEY, expect.any(String), {
-      NX: true,
-      PX: LOCK_TTL_MS,
+      condition: 'NX',
+      expiration: { type: 'PX', value: LOCK_TTL_MS },
     });
 
     const lockOwner = redis.set.mock.calls[0]?.[1];
@@ -162,7 +162,9 @@ describe('ApiTokenService', () => {
       arguments: [lockOwner],
       keys: [REDIS_LOCK_KEY],
     });
-    expect(redis.set).toHaveBeenNthCalledWith(2, REDIS_TOKEN_KEY, serializeCachedToken('refreshed-token', Date.now() + 3_590_000), { PX: 3_590_000 });
+    expect(redis.set).toHaveBeenNthCalledWith(2, REDIS_TOKEN_KEY, serializeCachedToken('refreshed-token', Date.now() + 3_590_000), {
+      expiration: { type: 'PX', value: 3_590_000 },
+    });
   });
 
   it('waits for the lock owner to populate Redis instead of fetching in parallel', async () => {

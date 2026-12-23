@@ -89,7 +89,7 @@ one of these, confirm the blocker below has actually cleared — don't rediscove
   `eslint-config-next` and runs **ESLint 10**. Re-align frontend once Next bumps those plugins.
 - **`typescript-eslint` → exact `8.76.0` in frontend** (no caret). Must match the version
   `eslint-config-next 16` resolves so the `@typescript-eslint` plugin dedupes to a single instance
-  (otherwise: *"Cannot redefine plugin @typescript-eslint"*). Backend floats (`^8.62.0`). See the
+  (otherwise: *"Cannot redefine plugin @typescript-eslint"*). Backend floats (`^8.77.0`). See the
   note in each `eslint.config.mjs`.
 - **`class-validator` → stay on `^0.14`** (backend). `routing-controllers@0.11.3` (peer `^0.14.1`)
   and `class-validator-jsonschema@5.1.0` (peer `^0.14.0`) exclude `0.15`. Bump all three together
@@ -100,6 +100,10 @@ one of these, confirm the blocker below has actually cleared — don't rediscove
   requests `glob ^11`, which has no patched release for its advisories (and pulls in vulnerable
   `minimatch 10` / `cross-spawn`). The Yarn resolution deliberately crosses that range; it only uses
   `glob.sync`, which is unchanged. Remove the resolution once routing-controllers moves to a patched glob.
+- **`minimatch` → resolved to `^11.0.8` under `nodemon`** (backend). `nodemon@3.1.14` requests
+  `minimatch ^10.2.1`, which has no patched release for its advisories. The Yarn resolution deliberately
+  crosses that range; nodemon only calls `minimatch(file, pattern, options)`, which is unchanged. Remove
+  the resolution once nodemon moves to a patched minimatch.
 - **TypeScript 6** (all packages) sits under the `<6.1.0` ceiling allowed by `typescript-eslint`.
   `baseUrl` is gone (path-map targets are `./`-relative); backend uses `moduleResolution: nodenext`
   with an explicit `rootDir: src`.

@@ -3,7 +3,9 @@ import { Controller, Get, Req, UseBefore } from 'routing-controllers';
 import { OpenAPI, ResponseSchema } from 'routing-controllers-openapi';
 
 import { HttpException } from '@/exceptions/HttpException';
+import { ApiResponse } from '@/interfaces/api-service.interface';
 import { RequestWithUser } from '@/interfaces/auth.interface';
+import { ClientUser } from '@/interfaces/users.interface';
 import { UserApiResponse } from '@/responses/user.response';
 
 @Controller()
@@ -14,7 +16,7 @@ export class UserController {
   })
   @ResponseSchema(UserApiResponse)
   @UseBefore(authMiddleware)
-  getUser(@Req() req: RequestWithUser): UserApiResponse {
+  getUser(@Req() req: RequestWithUser): ApiResponse<ClientUser> {
     const { name, username } = req.user;
 
     if (!name) {

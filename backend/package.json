@@ -80,7 +80,7 @@
     "tsc-alias": "^1.8.10",
     "tsconfig-paths": "^4.2.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "^8.62.0",
+    "typescript-eslint": "^8.77.0",
     "unplugin-swc": "^1.5.7",
     "vitest": "^4.1.12"
   },
@@ -89,6 +89,7 @@
     "@types/express-serve-static-core": "^5.1.1",
     "brace-expansion": "^5.0.12",
     "routing-controllers/**/body-parser": "^1.20.9",
+    "nodemon/minimatch": "^11.0.8",
     "routing-controllers/glob": "^14.0.9"
   }
 }

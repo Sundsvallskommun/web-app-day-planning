@@ -126,8 +126,8 @@ class ApiTokenService {
 
     while (Date.now() <= waitDeadline) {
       const acquiredLock = await redis.set(keys.lock, lockOwner, {
-        NX: true,
-        PX: LOCK_TTL_MS,
+        condition: 'NX',
+        expiration: { type: 'PX', value: LOCK_TTL_MS },
       });
 
       if (acquiredLock === 'OK') {
@@ -174,7 +174,7 @@ class ApiTokenService {
       };
 
       await redis.set(keys.token, JSON.stringify(cachedTokenValue), {
-        PX: cacheLifetimeMs,
+        expiration: { type: 'PX', value: cacheLifetimeMs },
       });
       logger.info(`OAuth token cached in Redis for ${cacheLifetimeMs}ms`);
 
