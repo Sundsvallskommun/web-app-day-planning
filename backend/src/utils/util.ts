@@ -13,11 +13,7 @@ export const isEmpty = (value: string | number | object): boolean => {
     return true;
   } else if (typeof value === 'undefined' || value === undefined) {
     return true;
-  } else if (value !== null && typeof value === 'object' && !Object.keys(value).length) {
-    return true;
-  } else {
-    return false;
-  }
+  } else return value !== null && typeof value === 'object' && !Object.keys(value).length;
 };
 
 /** @public */
@@ -60,14 +56,4 @@ export const formatOrgNr = (orgNr: string, format: OrgNumberFormat = OrgNumberFo
     return; // NOTE: incorrect org number
   }
   return format === OrgNumberFormat.DASH ? orgNumber.substring(0, 6) + '-' + orgNumber.substring(6, 10) : orgNumber;
-};
-
-export const isValidUrl = (string: string) => {
-  let url;
-  try {
-    url = new URL(string);
-  } catch (_) {
-    return false;
-  }
-  return url.protocol === 'http:' || url.protocol === 'https:';
 };

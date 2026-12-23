@@ -29,10 +29,9 @@ import errorMiddleware from '@middlewares/error.middleware';
 import { buildPublicPathSet, PublicRouteInfo } from '@middlewares/public.decorator';
 import { Profile as SamlProfile, Strategy, VerifiedCallback } from '@node-saml/passport-saml';
 import { additionalConverters } from '@utils/custom-validation-classes';
-import { isValidOrigin } from '@utils/isValidOrigin';
 import { logger, stream } from '@utils/logger';
+import { getSafeRedirectUrl } from '@utils/safe-redirect';
 import { getUserFromSamlProfile } from '@utils/saml-profile';
-import { isValidUrl } from '@utils/util';
 import bodyParser from 'body-parser';
 import { defaultMetadataStorage } from 'class-transformer/cjs/storage';
 import { validationMetadatasToSchemas } from 'class-validator-jsonschema';
@@ -264,10 +263,8 @@ class App {
         next();
       },
       (req, res, next) => {
-        let successRedirect = SAML_SUCCESS_REDIRECT;
-        if (typeof req.query.successRedirect === 'string' && isValidUrl(req.query.successRedirect) && isValidOrigin(req.query.successRedirect)) {
-          successRedirect = req.query.successRedirect;
-        }
+        const requestedRedirect = typeof req.query.successRedirect === 'string' ? getSafeRedirectUrl(req.query.successRedirect) : undefined;
+        const successRedirect = requestedRedirect?.toString() ?? SAML_SUCCESS_REDIRECT;
 
         samlStrategy.logout(req as unknown as Parameters<typeof samlStrategy.logout>[0], () => {
           req.logout(err => {
@@ -288,22 +285,13 @@ class App {
           return;
         }
 
-        let successRedirect: URL, failureRedirect: URL;
         const relayState = (req.body as { RelayState?: string }).RelayState ?? '';
         const urls = relayState.split(',');
         const primary = urls[0] ?? '';
         const secondary = urls[1] ?? '';
 
-        if (isValidUrl(primary) && isValidOrigin(primary)) {
-          successRedirect = new URL(primary);
-        } else {
-          successRedirect = new URL(SAML_SUCCESS_REDIRECT);
-        }
-        if (isValidUrl(secondary) && isValidOrigin(secondary)) {
-          failureRedirect = new URL(secondary);
-        } else {
-          failureRedirect = successRedirect;
-        }
+        const successRedirect = getSafeRedirectUrl(primary) ?? new URL(SAML_SUCCESS_REDIRECT);
+        const failureRedirect = getSafeRedirectUrl(secondary) ?? successRedirect;
 
         const queries = new URLSearchParams(failureRedirect.searchParams);
 
@@ -322,23 +310,13 @@ class App {
     });
 
     this.app.post(`${BASE_URL_PREFIX}/saml/login/callback`, bodyParser.urlencoded({ extended: false }), (req, res, next) => {
-      let successRedirect: URL, failureRedirect: URL;
-
       const relayState = (req.body as { RelayState?: string }).RelayState ?? '';
       const urls = relayState.split(',');
       const primary = urls[0] ?? '';
       const secondary = urls[1] ?? '';
 
-      if (isValidUrl(primary) && isValidOrigin(primary)) {
-        successRedirect = new URL(primary);
-      } else {
-        successRedirect = new URL(SAML_SUCCESS_REDIRECT);
-      }
-      if (isValidUrl(secondary) && isValidOrigin(secondary)) {
-        failureRedirect = new URL(secondary);
-      } else {
-        failureRedirect = successRedirect;
-      }
+      const successRedirect = getSafeRedirectUrl(primary) ?? new URL(SAML_SUCCESS_REDIRECT);
+      const failureRedirect = getSafeRedirectUrl(secondary) ?? successRedirect;
 
       const authenticate = passport.authenticate('saml', (err: Error | null, user?: Express.User | false) => {
         if (err) {
